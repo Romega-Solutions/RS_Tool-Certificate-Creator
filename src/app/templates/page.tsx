@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import ProtectedRoute from "@/components/auth/protected-route";
@@ -21,12 +21,7 @@ function TemplatesContent() {
   const [previewTemplate, setPreviewTemplate] = useState<Template | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Load templates on mount
-  useEffect(() => {
-    loadTemplates();
-  }, []);
-
-  const loadTemplates = async () => {
+  const loadTemplates = useCallback(async () => {
     const foundTemplates: Template[] = [];
     let templateIndex = 1;
 
@@ -54,7 +49,16 @@ function TemplatesContent() {
     }
 
     setTemplates(foundTemplates);
-  };
+  }, []);
+
+  // Load templates on mount
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      void loadTemplates();
+    }, 0);
+
+    return () => clearTimeout(timeout);
+  }, [loadTemplates]);
 
   const handleUploadTemplate = async (
     event: React.ChangeEvent<HTMLInputElement>

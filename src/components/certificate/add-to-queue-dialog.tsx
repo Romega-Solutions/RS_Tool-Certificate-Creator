@@ -121,9 +121,15 @@ export default function AddToQueueDialog({
   }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      void loadStaffDirectory();
+    if (!isOpen) {
+      return;
     }
+
+    const timeout = setTimeout(() => {
+      void loadStaffDirectory();
+    }, 0);
+
+    return () => clearTimeout(timeout);
   }, [isOpen, loadStaffDirectory]);
 
   const templates: Record<

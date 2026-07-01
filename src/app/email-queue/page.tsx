@@ -59,14 +59,19 @@ export default function EmailQueuePage() {
   }, [filters]);
 
   useEffect(() => {
-    fetchQueue();
+    const timeout = setTimeout(() => {
+      void fetchQueue();
+    }, 0);
 
     // Auto-refresh every 5 seconds to show real-time status updates from n8n
     const interval = setInterval(() => {
-      fetchQueue();
+      void fetchQueue();
     }, 5000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+    };
   }, [fetchQueue]);
 
   // Send selected emails
